@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 
-const BACKEND_URL = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1';
+const BACKEND_URL = process.env.CLOUDFLARE_API_URL || process.env.API_URL
+  || process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1';
 const API_KEY = process.env.API_KEY || '';
 
 const HOP_BY_HOP_HEADERS = new Set([

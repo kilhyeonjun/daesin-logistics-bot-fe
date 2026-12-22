@@ -50,6 +50,25 @@ describe('public proxy contract', () => {
     vi.unstubAllGlobals();
   });
 
+  it.each([
+    ['https://tunnel.example', 'https://tunnel.example'],
+    ['', 'https://original.example'],
+  ])('routes through the selected origin with CLOUDFLARE_API_URL=%s', async (origin, expected) => {
+    vi.resetModules();
+    vi.stubEnv('CLOUDFLARE_API_URL', origin);
+    vi.stubEnv('API_URL', 'https://original.example');
+    try {
+      // The route reads its origin at module load, after each environment is set.
+      const proxy = await import('@/app/api/proxy/[...path]/route');
+      const item = request({ method: 'GET', path: ['health'] });
+      await proxy.GET(item as never, item.context);
+      expect(fetchMock.mock.calls[0][0].href).toBe(`${expected}/health`);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
+  });
+
   it('fails closed unless the exact method and path are part of the FE contract', async () => {
     const allowed = [
       request({ method: 'GET', path: ['health'] }),
