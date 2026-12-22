@@ -30,7 +30,8 @@ Browser
 
 ### Server only
 
-- `API_URL`
+- `CLOUDFLARE_API_URL` (선택): 설정하면 프록시가 `API_URL`보다 우선 사용합니다. 기존 입구로 되돌리려면 이 변수를 제거하고 다시 배포합니다.
+- `API_URL`: 기존 백엔드 주소
 - `API_KEY`
 
 ### Optional routing configuration
