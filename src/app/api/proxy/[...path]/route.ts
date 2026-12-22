@@ -24,8 +24,6 @@ const MIGRATION_ID_SEGMENT = /^[1-9]\d{0,9}$/;
 const MAX_REQUEST_BODY_BYTES = 64 * 1024;
 const MAX_PUBLIC_RESPONSE_BYTES = 2 * 1024 * 1024;
 const REWRITTEN_ENTITY_HEADERS = [
-  'content-encoding',
-  'content-length',
   'content-md5',
   'content-type',
   'etag',
@@ -245,7 +243,8 @@ async function proxyRequest(request: NextRequest, context: RouteContext): Promis
 
   const responseHeaders = new Headers();
   upstreamResponse.headers.forEach((value, key) => {
-    if (!HOP_BY_HOP_HEADERS.has(key.toLowerCase())) {
+    // Fetch decodes compressed bodies but retains the original wire headers.
+    if (key !== 'content-encoding' && key !== 'content-length' && !HOP_BY_HOP_HEADERS.has(key.toLowerCase())) {
       responseHeaders.set(key, value);
     }
   });

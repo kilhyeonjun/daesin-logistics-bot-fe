@@ -194,6 +194,25 @@ describe('public proxy contract', () => {
     }
   });
 
+  it('forwards a decoded Brotli health response without its compressed wire headers', async () => {
+    fetchMock.mockResolvedValueOnce(new Response('{"ok":true}', {
+      status: 200,
+      headers: {
+        'content-type': 'application/json',
+        'content-encoding': 'br',
+        'content-length': '15',
+      },
+    }));
+
+    const item = request({ method: 'GET', path: ['health'] });
+    const response = await GET(item as never, item.context);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-encoding')).toBeNull();
+    expect(response.headers.get('content-length')).toBeNull();
+    expect(response.headers.get('content-type')).toBe('application/json');
+    expect(await response.json()).toEqual({ ok: true });
+  });
+
   it('rejects redirects and oversized public request bodies', async () => {
     const login = request({
       method: 'POST',
